@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { UserRole } from '../user/enum/userRole';
+import { UserRole } from '../enum/userRole';
 import { ApiProperty } from '@nestjs/swagger';
 
 @Entity('users')

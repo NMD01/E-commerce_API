@@ -1,17 +1,22 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
-/* import { UpdateUserDto } from './dto/update-user.dto'; */
 import { InjectRepository } from '@nestjs/typeorm';
-import { UserEntity } from '../entity/user.entity';
+import { UserEntity } from './entity/user.entity';
 import { Repository } from 'typeorm';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
+import { HashinService } from '../common/hashing/hashing.service';
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(UserEntity)
-    private userRepository: Repository<UserEntity>,
+    private readonly userRepository: Repository<UserEntity>,
+    private readonly hashingService: HashinService,
   ) {}
 
   //METODO PRIVADO PARA ENCONTRAR O USER PELO ID
@@ -27,9 +32,24 @@ export class UserService {
     return user;
   }
 
+  //ENCONTRAR O USER PELO EMAIL (usado para fazer login)
+  async findByEmail(email: string) {
+    return this.userRepository.findOneBy({ email });
+  }
+
+  //SALVAR USER (usado para fazer login)
+  async save(user: UserEntity) {
+    return this.userRepository.save(user);
+  }
+
   //CRIAR USER
   async create(data: CreateUserDto) {
-    return this.userRepository.save(data);
+    const email = await this.findByEmail(data.email);
+
+    const hashingPassword = await this.hashingService.hash(data.password);
+
+    if (email) throw new ConflictException('Email já cadastrado');
+    return this.userRepository.save({ ...data, password: hashingPassword });
   }
 
   //LISTAR TODOS USERS

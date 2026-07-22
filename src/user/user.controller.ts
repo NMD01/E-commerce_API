@@ -16,7 +16,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
 import { ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
-import { UserEntity } from '../entity/user.entity';
+import { UserEntity } from './entity/user.entity';
 
 @Controller('users')
 export class UserController {
@@ -39,7 +39,6 @@ export class UserController {
   })
   @ApiBody({ type: CreateUserDto })
   create(@Body() createUserDto: CreateUserDto) {
-    console.log('user controller');
     return this.userService.create(createUserDto);
   }
 
