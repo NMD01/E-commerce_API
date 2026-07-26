@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { LoginDto } from './dto/login.dto';
+import { LoginDto } from './dto/request/login.dto';
 import { UserService } from '../user/user.service';
 import { HashinService } from '../common/hashing/hashing.service';
 import { jwtPayload } from './types/jwt-payloads.types';
@@ -13,7 +13,7 @@ export class AuthService {
     private readonly hashingService: HashinService,
   ) {}
 
-  async login_service(login: LoginDto) {
+  async login(login: LoginDto) {
     const err = new UnauthorizedException('email ou senha invalidos');
 
     //verificar se o email existe

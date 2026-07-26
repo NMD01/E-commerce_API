@@ -3,12 +3,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateUserDto } from './dto/request/create-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserEntity } from './entity/user.entity';
 import { Repository } from 'typeorm';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { UpdatePatchUserDto } from './dto/update-patch-user.dto';
+import { UpdateUserDto } from './dto/request/update-user.dto';
+import { UpdatePatchUserDto } from './dto/request/update-patch-user.dto';
 import { HashinService } from '../common/hashing/hashing.service';
 
 @Injectable()
@@ -86,10 +86,6 @@ export class UserService {
   async remove(id: string) {
     const user = await this.findUserById(id);
 
-    await this.userRepository.remove(user);
-
-    return {
-      message: 'Usuário removido com sucesso.',
-    };
+    return await this.userRepository.remove(user);
   }
 }
