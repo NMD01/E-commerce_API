@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/request/login.dto';
 import { UserService } from '../user/user.service';
 import { HashinService } from '../common/hashing/hashing.service';
-import { jwtPayload } from './types/jwt-payloads.types';
+import { JwtPayload } from './types/jwt-payloads.types';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +28,11 @@ export class AuthService {
     if (!verifPassword) throw err;
 
     //retornar o tokken
-    const payload: jwtPayload = { sub: user.id, email: user.email };
+    const payload: JwtPayload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    };
     const acessToken = await this.jwtService.signAsync(payload);
     user.forcedLogout = false;
     await this.userService.save(user);

@@ -10,6 +10,7 @@ import {
   HttpStatus,
   HttpCode,
   ParseUUIDPipe,
+  UseGuards,
 } from '@nestjs/common';
 
 import { UserService } from './user.service';
@@ -18,6 +19,13 @@ import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UpdatePatchUserDto } from './dto/request/update-patch-user.dto';
 import { ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
 import { UserResponseDto } from './dto/response/response-user.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { UserEntity } from './entity/user.entity';
+import { UpdateRoleDto } from '../auth/dto/request/update-role.dto';
+import { UserRole } from './enum/userRole';
 
 @Controller('users')
 export class UserController {
@@ -46,6 +54,9 @@ export class UserController {
   }
 
   //LISTAR TODOS USERS
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @Get()
   @ApiOperation({
     summary: 'Listar usuários',
@@ -62,6 +73,7 @@ export class UserController {
 
   //LISTAR UM USER PELO ID
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Listar um usuário',
     description: 'Listar um usuário utlizando o id.',
@@ -78,12 +90,16 @@ export class UserController {
     status: 404,
     description: 'Usuário não encontrado.',
   })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.userService.findOne(id);
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() currentUser: UserEntity,
+  ) {
+    return this.userService.findOne(id, currentUser);
   }
 
   //ATUALIZAÇÃO COMPLETA
   @Put(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Atualizar usuário completo',
     description: 'Atualiza o',
@@ -93,13 +109,15 @@ export class UserController {
   })
   update(
     @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() currentUser: UserEntity,
     @Body() updateUserDto: UpdateUserDto,
   ) {
-    return this.userService.update(id, updateUserDto);
+    return this.userService.update(id, updateUserDto, currentUser);
   }
 
   //ATUALIZAÇÃO PARCIAL
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiOperation({
     summary: 'Atualizar usuário parcialmente',
     description: 'Atualiza o',
@@ -108,14 +126,33 @@ export class UserController {
     type: UpdatePatchUserDto,
   })
   updatePatch(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updatePatchUserDto: UpdatePatchUserDto,
+    @CurrentUser() currentUser: UserEntity,
   ) {
-    return this.userService.updatePatch(id, updatePatchUserDto);
+    return this.userService.updatePatch(id, updatePatchUserDto, currentUser);
+  }
+
+  ///////////////////////////////////
+  @Patch(':id/role')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Alterar cargo do usuário',
+  })
+  @ApiBody({
+    type: UpdateRoleDto,
+  })
+  updateRole(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateRoleDto,
+  ) {
+    return this.userService.updateRole(id, dto.role);
   }
 
   //DELETAR USER
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Deleta usuário',
     description: 'Detela usuário utilizando o id',
@@ -138,8 +175,11 @@ export class UserController {
     description: 'Usuário não encontrado',
   })
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseUUIDPipe) id: string) {
-    const result = await this.userService.remove(id);
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() currentUser: UserEntity,
+  ) {
+    const result = await this.userService.remove(id, currentUser);
 
     console.log(result);
 
